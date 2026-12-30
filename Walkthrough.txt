@@ -1,0 +1,90 @@
+Stringfest Analytics
+Creating small multiples with Python in Excel and seaborn
+George Mount
+
+Use Start.xlsx. These are separate examples that all go in Panels!B5.
+Copy only the Python code, from import through g.figure, for one example
+at a time. Select that cell, press Delete to clear any previous formula,
+and select Formulas > Insert Python. Paste the code directly into the
+Python cell. In Excel for Windows press Ctrl+Enter. If the cell displays
+Image, use the Python output menu > Excel Value.
+
+
+1. Plot the six Finance observations
+------------------------------------
+Data!A1:C7 holds the three headers and six Finance observations. Check the first point at 2020 and 73. The last point should be 2025 and 86.
+
+import seaborn as sns
+
+finance = xl("Data!A1:C7", headers=True)
+g = sns.relplot(
+    data=finance, x="Year", y="SalaryK",
+    kind="line", marker="o"
+)
+g.figure
+
+
+2. Use hue to distinguish the six departments
+---------------------------------------------
+Salaries[#All] includes the headers and all 36 observations. The legend identifies six colored lines. Follow Sales from 2023 to 2025.
+
+import seaborn as sns
+
+pay = xl("Salaries[#All]", headers=True)
+g = sns.relplot(
+    data=pay, x="Year", y="SalaryK",
+    kind="line", marker="o",
+    hue="Department"
+)
+g.figure
+
+
+3. Use col to give each department a panel
+------------------------------------------
+Only the grouping argument changed from example 2. Read the titles from left to right. HR is in the top row, Sales in the bottom row. Both start at 66 and end at 76.
+
+import seaborn as sns
+
+pay = xl("Salaries[#All]", headers=True)
+g = sns.relplot(
+    data=pay, x="Year", y="SalaryK",
+    kind="line", marker="o",
+    col="Department", col_wrap=3
+)
+g.figure
+
+
+4. Format the panels as in Solution.xlsx
+----------------------------------------
+This is the code in Panels.py. Check the vertical scale. One grid interval now represents $10,000 in every panel. The six annual points are still present, even though only three years have labels.
+
+import seaborn as sns
+
+pay = xl("Salaries[#All]", headers=True)
+sns.set_theme(style="whitegrid")
+g = sns.relplot(
+    data=pay, x="Year", y="SalaryK",
+    col="Department", col_wrap=3,
+    kind="line", marker="o", color="#cf3338",
+    height=2.5, aspect=1.15
+)
+g.set_titles("{col_name}")
+g.set_axis_labels("", "Salary ($1,000s)")
+g.set(xticks=[2020, 2023, 2025], ylim=(60, 100))
+g.figure.tight_layout()
+g.figure
+
+
+5. Set the number of panels per row from Excel
+----------------------------------------------
+First enter the number 2 in D2 on Panels. Run the formula in B5. You should see three rows of two panels. Replace the number in D2 with 3 to return to two rows of three. Keep D2 numeric. This example uses the plain chart from step 3.
+
+import seaborn as sns
+
+pay = xl("Salaries[#All]", headers=True)
+g = sns.relplot(
+    data=pay, x="Year", y="SalaryK",
+    kind="line", marker="o",
+    col="Department", col_wrap=int(xl("D2"))
+)
+g.figure
